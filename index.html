@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RapportKlar</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Arial,sans-serif;background:#f5f7fb;color:#172033}
+.app{display:flex;min-height:100vh}
+.sidebar{width:240px;background:#142b25;color:white;padding:25px 16px}
+.logo{font-size:23px;font-weight:800;margin-bottom:38px}
+.logo span{color:#54d6a0}
+.nav{padding:13px;border-radius:9px;margin:6px 0;cursor:pointer;color:#c5d5ce}
+.nav.active,.nav:hover{background:#24483c;color:white}
+.main{flex:1;padding:32px;min-width:0}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:12px}
+h1{font-size:27px;margin:0 0 7px}
+.muted{color:#7a8798;font-size:13px}
+button{border:0;border-radius:8px;padding:11px 16px;background:#16865c;color:white;font-weight:600;cursor:pointer}
+button:hover{background:#116b49}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:26px}
+.card,.panel{background:white;border:1px solid #e8edf2;border-radius:13px;padding:20px}
+.card strong{display:block;font-size:27px;margin:12px 0 4px}
+.content{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
+.panel h2{font-size:17px;margin:0 0 18px}
+.task{display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-bottom:1px solid #edf0f3;gap:12px}
+.task:last-child{border:0}
+.status{font-size:11px;border-radius:20px;padding:6px 10px;background:#e4f7ed;color:#16754e;white-space:nowrap}
+.pending{background:#fff3d8;color:#986a12}
+input,select,textarea{width:100%;padding:12px;border:1px solid #dce3e9;border-radius:8px;margin:7px 0 14px;font:inherit}
+label{font-size:13px;font-weight:600}
+.page{display:none}
+.page.active{display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:13px 8px;border-bottom:1px solid #edf0f3}
+th{color:#788598}
+.report{background:#f4f8f6;padding:14px;border-radius:9px;margin:12px 0;white-space:pre-wrap;font-size:13px}
+@media(max-width:850px){
+.sidebar{width:65px;padding:18px 8px}
+.logo{font-size:0}.logo:after{content:"RK";font-size:19px}
+.nav{font-size:0;text-align:center}.nav:before{content:attr(data-icon);font-size:19px}
+.cards{grid-template-columns:repeat(2,1fr)}
+.content{grid-template-columns:1fr}
+.main{padding:18px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+<div class="logo">Rapport<span>Klar</span></div>
+<div class="nav active" data-icon="▦" onclick="showPage('dashboard',this)">Dashboard</div>
+<div class="nav" data-icon="✓" onclick="showPage('tasks',this)">Opgaver</div>
+<div class="nav" data-icon="▤" onclick="showPage('reports',this)">Rapporter</div>
+<div class="nav" data-icon="♙" onclick="showPage('staff',this)">Medarbejdere</div>
+<div class="nav" data-icon="⚙" onclick="showPage('settings',this)">Indstillinger</div>
+</aside>
+<main class="main">
+<header>
+<div><h1 id="heading">Dashboard</h1><div class="muted">Velkommen til RapportKlar</div></div>
+<button onclick="showPage('tasks')">+ Ny opgave</button>
+</header>
+
+<section class="page active" id="dashboard">
+<div class="cards">
+<div class="card"><span class="muted">Opgaver i alt</span><strong id="total">12</strong><span class="muted">Registrerede opgaver</span></div>
+<div class="card"><span class="muted">Afsluttet</span><strong id="done">8</strong><span class="muted">Færdige opgaver</span></div>
+<div class="card"><span class="muted">Afventer</span><strong id="waiting">4</strong><span class="muted">Opgaver i gang</span></div>
+<div class="card"><span class="muted">Rapporter</span><strong id="reportsCount">8</strong><span class="muted">Genererede rapporter</span></div>
+</div>
+<div class="content">
+<div class="panel"><h2>Seneste opgaver</h2><div id="recent"></div></div>
+<div class="panel"><h2>Hurtig rapport</h2>
+<label>Opgave</label><input id="quickTask" placeholder="Beskriv arbejdet">
+<label>Udført arbejde</label><textarea id="quickNotes" rows="4" placeholder="Hvad blev udført?"></textarea>
+<button onclick="generateReport()">Generér rapport</button>
+<div id="quickResult"></div>
+</div>
+</div>
+</section>
+
+<section class="page" id="tasks">
+<div class="panel">
+<h2>Opret ny opgave</h2>
+<label>Kunde / adresse</label><input id="customer" placeholder="Eksempel: Kontor i Vejen">
+<label>Opgave</label><input id="taskName" placeholder="Eksempel: Kontorrengøring">
+<label>Medarbejder</label><select id="assigned"><option>Peter</option><option>Maria</option><option>Anders</option></select>
+<label>Status</label><select id="taskStatus"><option>Afventer</option><option>Afsluttet</option></select>
+<button onclick="addTask()">Opret opgave</button>
+</div>
+<div class="panel" style="margin-top:18px"><h2>Alle opgaver</h2><div id="allTasks"></div></div>
+</section>
+
+<section class="page" id="reports">
+<div class="panel"><h2>Rapportarkiv</h2><div id="reportList">Ingen rapporter endnu.</div></div>
+</section>
+
+<section class="page" id="staff">
+<div class="panel"><h2>Medarbejdere</h2>
+<table><thead><tr><th>Navn</th><th>Rolle</th><th>Status</th></tr></thead>
+<tbody><tr><td>Peter</td><td>Rengøring</td><td>Aktiv</td></tr><tr><td>Maria</td><td>Teamleder</td><td>Aktiv</td></tr><tr><td>Anders</td><td>Rengøring</td><td>Aktiv</td></tr></tbody></table>
+</div>
+</section>
+
+<section class="page" id="settings">
+<div class="panel"><h2>Virksomhedsindstillinger</h2>
+<label>Virksomhedsnavn</label><input value="Min Rengøringsvirksomhed">
+<label>Kontakt e-mail</label><input placeholder="kontakt@virksomhed.dk">
+<button onclick="alert('Indstillinger gemt i demoen')">Gem indstillinger</button>
+</div>
+</section>
+</main>
+</div>
+<script>
+let tasks=[
+{customer:"Kontor Vejen",name:"Kontorrengøring",person:"Peter",status:"Afsluttet"},
+{customer:"Butik Kolding",name:"Vinduespudsning",person:"Maria",status:"Afsluttet"},
+{customer:"Kontor Esbjerg",name:"Gulvvask",person:"Anders",status:"Afventer"}
+];
+let reports=[];
+
+function showPage(id,el){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.getElementById('heading').textContent={dashboard:'Dashboard',tasks:'Opgaver',reports:'Rapporter',staff:'Medarbejdere',settings:'Indstillinger'}[id];
+document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+if(el)el.classList.add('active');
+render();
+}
+function addTask(){
+let customer=document.getElementById('customer').value.trim();
+let name=document.getElementById('taskName').value.trim();
+if(!customer||!name){alert('Udfyld kunde og opgave');return}
+tasks.push({customer,name,person:document.getElementById('assigned').value,status:document.getElementById('taskStatus').value});
+document.getElementById('customer').value='';
+document.getElementById('taskName').value='';
+render();
+alert('Opgaven er oprettet');
+}
+function generateReport(){
+let task=document.getElementById('quickTask').value.trim();
+let notes=document.getElementById('quickNotes').value.trim();
+if(!task||!notes){alert('Udfyld begge felter');return}
+let date=new Date().toLocaleDateString('da-DK');
+let report=`ARBEJDSRAPPORT\nDato: ${date}\nOpgave: ${task}\n\nUdført arbejde:\n${notes}\n\nStatus: Registreret`;
+reports.unshift(report);
+document.getElementById('quickResult').innerHTML='<div class="report"></div><button onclick="downloadReport()">Download rapport</button>';
+document.querySelector('#quickResult .report').textContent=report;
+render();
+}
+function downloadReport(){
+let text=reports[0];
+let blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+let a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download='arbejdsrapport.txt';
+a.click();
+URL.revokeObjectURL(a.href);
+}
+function render(){
+let done=tasks.filter(t=>t.status==='Afsluttet').length;
+document.getElementById('total').textContent=tasks.length;
+document.getElementById('done').textContent=done;
+document.getElementById('waiting').textContent=tasks.length-done;
+document.getElementById('reportsCount').textContent=reports.length;
+let html=tasks.map((t,i)=>`<div class="task"><div><b>${escapeHTML(t.name)}</b><div class="muted">${escapeHTML(t.customer)} · ${escapeHTML(t.person)}</div></div><span class="status ${t.status==='Afventer'?'pending':''}">${t.status}</span></div>`).join('');
+document.getElementById('recent').innerHTML=html.slice(0,2000);
+document.getElementById('allTasks').innerHTML=html;
+document.getElementById('reportList').innerHTML=reports.length?reports.map((r,i)=>`<div class="task"><span>Arbejdsrapport ${reports.length-i}</span><button onclick="downloadIndex(${i})">Download</button></div>`).join(''):'Ingen rapporter endnu.';
+}
+function downloadIndex(i){
+let blob=new Blob([reports[i]],{type:'text/plain;charset=utf-8'});
+let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='rapport-'+(i+1)+'.txt';a.click();URL.revokeObjectURL(a.href);
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+render();
+</script>
+</body>
+</html>
