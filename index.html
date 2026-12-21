@@ -382,7 +382,42 @@ pdfButton.addEventListener("click", () => {
   downloadReportPdf(report);
 });
 
-item.append(heading, content, pdfButton);
+item.append(heading, content);
+
+// Vis rapportens billeder
+if (report.image_paths && report.image_paths.length > 0) {
+  const imageContainer = document.createElement("div");
+  imageContainer.style.display = "flex";
+  imageContainer.style.flexWrap = "wrap";
+  imageContainer.style.gap = "10px";
+  imageContainer.style.marginTop = "10px";
+
+  for (const imagePath of report.image_paths) {
+    const { data, error } = await supabase.storage
+      .from("report-images")
+      .createSignedUrl(imagePath, 3600);
+
+    if (error) {
+      console.error("Kunne ikke hente billede:", error);
+      continue;
+    }
+
+    const img = document.createElement("img");
+    img.src = data.signedUrl;
+    img.alt = "Billede fra rapport";
+    img.style.width = "180px";
+    img.style.height = "130px";
+    img.style.objectFit = "cover";
+    img.style.borderRadius = "8px";
+
+    imageContainer.appendChild(img);
+  }
+
+  item.appendChild(imageContainer);
+}
+
+item.appendChild(pdfButton);
+el("reportsList").appendChild(item);
 el("reportsList").appendChild(item);
   });
 
