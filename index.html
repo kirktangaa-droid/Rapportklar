@@ -332,6 +332,7 @@ async function addTask() {
   await loadData();
 }
 
+
 async function saveReport() {
   const taskId = el("reportTask").value;
   const content = el("reportContent").value.trim();
@@ -341,12 +342,23 @@ async function saveReport() {
     return;
   }
 
+  if (!company) {
+    message("Firmaet blev ikke fundet. Prøv at logge ind igen.", true);
+    return;
+  }
+
   const task = tasks.find(t => t.id === taskId);
 
+  if (!task) {
+    message("Opgaven blev ikke fundet.", true);
+    return;
+  }
+
   const { error } = await supabase.from("reports").insert({
+    company_id: company.id,
     task_id: taskId,
     title: "Rapport – " + task.customer,
-    content
+    content: content
   });
 
   if (error) {
