@@ -127,14 +127,17 @@
 
 <script type="module">
 import { createClient } from
-  alert("JavaScript virker!");
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-// INDSÆT DINE EGNE SUPABASE-OPLYSNINGER HER
+alert("JavaScript virker!");
+
+// Dine Supabase-oplysninger
 const SUPABASE_URL = "https://rupvbdlcmjejknpzuxyu.supabase.co";
-const SUPABASE_KEY = "sb_publishable_tO2km3_w6yxgh9jEf9-QQA_ueK3pp2h;
-  console.log("Supabase virker");
+const SUPABASE_KEY = "INDSÆT_DIN_EGEN_PUBLISHABLE_KEY";
+
+console.log("Supabase virker");
 console.log("Supabase-klienten er oprettet");
+
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
