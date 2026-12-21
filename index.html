@@ -355,7 +355,10 @@ async function saveReport() {
   await loadData();
 }
 
-el("signupBtn").addEventListener("click", signUp);
+el("signupBtn").addEventListener("click", () => {
+  alert("Opret konto-knappen virker!");
+  signUp();
+});
 el("loginBtn").addEventListener("click", login);
 el("addTaskBtn").addEventListener("click", addTask);
 el("saveReportBtn").addEventListener("click", saveReport);
