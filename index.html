@@ -2,180 +2,387 @@
 <!DOCTYPE html>
 <html lang="da">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RapportKlar</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Inter,Arial,sans-serif;background:#f5f7fb;color:#172033}
-.app{display:flex;min-height:100vh}
-.sidebar{width:240px;background:#142b25;color:white;padding:25px 16px}
-.logo{font-size:23px;font-weight:800;margin-bottom:38px}
-.logo span{color:#54d6a0}
-.nav{padding:13px;border-radius:9px;margin:6px 0;cursor:pointer;color:#c5d5ce}
-.nav.active,.nav:hover{background:#24483c;color:white}
-.main{flex:1;padding:32px;min-width:0}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:12px}
-h1{font-size:27px;margin:0 0 7px}
-.muted{color:#7a8798;font-size:13px}
-button{border:0;border-radius:8px;padding:11px 16px;background:#16865c;color:white;font-weight:600;cursor:pointer}
-button:hover{background:#116b49}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:26px}
-.card,.panel{background:white;border:1px solid #e8edf2;border-radius:13px;padding:20px}
-.card strong{display:block;font-size:27px;margin:12px 0 4px}
-.content{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
-.panel h2{font-size:17px;margin:0 0 18px}
-.task{display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-bottom:1px solid #edf0f3;gap:12px}
-.task:last-child{border:0}
-.status{font-size:11px;border-radius:20px;padding:6px 10px;background:#e4f7ed;color:#16754e;white-space:nowrap}
-.pending{background:#fff3d8;color:#986a12}
-input,select,textarea{width:100%;padding:12px;border:1px solid #dce3e9;border-radius:8px;margin:7px 0 14px;font:inherit}
-label{font-size:13px;font-weight:600}
-.page{display:none}
-.page.active{display:block}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{text-align:left;padding:13px 8px;border-bottom:1px solid #edf0f3}
-th{color:#788598}
-.report{background:#f4f8f6;padding:14px;border-radius:9px;margin:12px 0;white-space:pre-wrap;font-size:13px}
-@media(max-width:850px){
-.sidebar{width:65px;padding:18px 8px}
-.logo{font-size:0}.logo:after{content:"RK";font-size:19px}
-.nav{font-size:0;text-align:center}.nav:before{content:attr(data-icon);font-size:19px}
-.cards{grid-template-columns:repeat(2,1fr)}
-.content{grid-template-columns:1fr}
-.main{padding:18px}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RapportKlar</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f6f4;
+      color: #20342a;
+    }
+    header {
+      background: #176b45;
+      color: white;
+      padding: 18px;
+    }
+    header h1 { margin: 0; font-size: 23px; }
+    main { max-width: 850px; margin: auto; padding: 20px; }
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px #0000000c;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      margin: 7px 0 14px;
+      border: 1px solid #ccd7d0;
+      border-radius: 7px;
+      font-size: 16px;
+    }
+    button {
+      background: #176b45;
+      color: white;
+      border: 0;
+      padding: 12px 17px;
+      border-radius: 7px;
+      font-size: 15px;
+      margin: 4px 4px 4px 0;
+      cursor: pointer;
+    }
+    button.secondary { background: #52665a; }
+    button.danger { background: #a43c3c; }
+    .hidden { display: none; }
+    .item {
+      border: 1px solid #e0e8e2;
+      padding: 13px;
+      border-radius: 8px;
+      margin: 10px 0;
+    }
+    #message { white-space: pre-wrap; margin: 12px 0; }
+    .muted { color: #64746a; font-size: 14px; }
+  </style>
 </head>
 <body>
-<div class="app">
-<aside class="sidebar">
-<div class="logo">Rapport<span>Klar</span></div>
-<div class="nav active" data-icon="▦" onclick="showPage('dashboard',this)">Dashboard</div>
-<div class="nav" data-icon="✓" onclick="showPage('tasks',this)">Opgaver</div>
-<div class="nav" data-icon="▤" onclick="showPage('reports',this)">Rapporter</div>
-<div class="nav" data-icon="♙" onclick="showPage('staff',this)">Medarbejdere</div>
-<div class="nav" data-icon="⚙" onclick="showPage('settings',this)">Indstillinger</div>
-</aside>
-<main class="main">
 <header>
-<div><h1 id="heading">Dashboard</h1><div class="muted">Velkommen til RapportKlar</div></div>
-<button onclick="showPage('tasks')">+ Ny opgave</button>
+  <h1>RapportKlar</h1>
+  <div class="muted" style="color:#e1f1e7">Opgaver og arbejdsrapporter</div>
 </header>
 
-<section class="page active" id="dashboard">
-<div class="cards">
-<div class="card"><span class="muted">Opgaver i alt</span><strong id="total">12</strong><span class="muted">Registrerede opgaver</span></div>
-<div class="card"><span class="muted">Afsluttet</span><strong id="done">8</strong><span class="muted">Færdige opgaver</span></div>
-<div class="card"><span class="muted">Afventer</span><strong id="waiting">4</strong><span class="muted">Opgaver i gang</span></div>
-<div class="card"><span class="muted">Rapporter</span><strong id="reportsCount">8</strong><span class="muted">Genererede rapporter</span></div>
-</div>
-<div class="content">
-<div class="panel"><h2>Seneste opgaver</h2><div id="recent"></div></div>
-<div class="panel"><h2>Hurtig rapport</h2>
-<label>Opgave</label><input id="quickTask" placeholder="Beskriv arbejdet">
-<label>Udført arbejde</label><textarea id="quickNotes" rows="4" placeholder="Hvad blev udført?"></textarea>
-<button onclick="generateReport()">Generér rapport</button>
-<div id="quickResult"></div>
-</div>
-</div>
-</section>
+<main>
+  <div id="message"></div>
 
-<section class="page" id="tasks">
-<div class="panel">
-<h2>Opret ny opgave</h2>
-<label>Kunde / adresse</label><input id="customer" placeholder="Eksempel: Kontor i Vejen">
-<label>Opgave</label><input id="taskName" placeholder="Eksempel: Kontorrengøring">
-<label>Medarbejder</label><select id="assigned"><option>Peter</option><option>Maria</option><option>Anders</option></select>
-<label>Status</label><select id="taskStatus"><option>Afventer</option><option>Afsluttet</option></select>
-<button onclick="addTask()">Opret opgave</button>
-</div>
-<div class="panel" style="margin-top:18px"><h2>Alle opgaver</h2><div id="allTasks"></div></div>
-</section>
+  <section id="auth" class="card">
+    <h2>Velkommen</h2>
+    <p>Log ind eller opret din konto.</p>
+    <label>E-mail</label>
+    <input id="email" type="email" placeholder="din@email.dk">
+    <label>Adgangskode</label>
+    <input id="password" type="password" placeholder="Mindst 6 tegn">
+    <label>Firmanavn (ved oprettelse)</label>
+    <input id="companyName" placeholder="Mit rengøringsfirma">
+    <button id="signupBtn">Opret konto</button>
+    <button id="loginBtn" class="secondary">Log ind</button>
+  </section>
 
-<section class="page" id="reports">
-<div class="panel"><h2>Rapportarkiv</h2><div id="reportList">Ingen rapporter endnu.</div></div>
-</section>
+  <section id="app" class="hidden">
+    <div class="card">
+      <h2>Dashboard</h2>
+      <p id="welcome"></p>
+      <button id="refreshBtn" class="secondary">Opdater</button>
+      <button id="logoutBtn" class="danger">Log ud</button>
+    </div>
 
-<section class="page" id="staff">
-<div class="panel"><h2>Medarbejdere</h2>
-<table><thead><tr><th>Navn</th><th>Rolle</th><th>Status</th></tr></thead>
-<tbody><tr><td>Peter</td><td>Rengøring</td><td>Aktiv</td></tr><tr><td>Maria</td><td>Teamleder</td><td>Aktiv</td></tr><tr><td>Anders</td><td>Rengøring</td><td>Aktiv</td></tr></tbody></table>
-</div>
-</section>
+    <div class="card">
+      <h2>Opret opgave</h2>
+      <label>Kunde</label>
+      <input id="customer" placeholder="Kundens navn">
+      <label>Opgave</label>
+      <input id="taskName" placeholder="F.eks. Rengøring af kontor">
+      <label>Status</label>
+      <select id="taskStatus">
+        <option value="Afventer">Afventer</option>
+        <option value="I gang">I gang</option>
+        <option value="Færdig">Færdig</option>
+      </select>
+      <button id="addTaskBtn">Gem opgave</button>
+    </div>
 
-<section class="page" id="settings">
-<div class="panel"><h2>Virksomhedsindstillinger</h2>
-<label>Virksomhedsnavn</label><input value="Min Rengøringsvirksomhed">
-<label>Kontakt e-mail</label><input placeholder="kontakt@virksomhed.dk">
-<button onclick="alert('Indstillinger gemt i demoen')">Gem indstillinger</button>
-</div>
-</section>
+    <div class="card">
+      <h2>Opgaver</h2>
+      <div id="tasksList">Indlæser...</div>
+    </div>
+
+    <div class="card">
+      <h2>Arbejdsrapport</h2>
+      <label>Vælg opgave</label>
+      <select id="reportTask"></select>
+      <label>Rapportens indhold</label>
+      <textarea id="reportContent" rows="6"
+        placeholder="Beskriv det udførte arbejde..."></textarea>
+      <button id="saveReportBtn">Gem rapport</button>
+    </div>
+
+    <div class="card">
+      <h2>Gemte rapporter</h2>
+      <div id="reportsList">Indlæser...</div>
+    </div>
+  </section>
 </main>
-</div>
-<script>
-let tasks=[
-{customer:"Kontor Vejen",name:"Kontorrengøring",person:"Peter",status:"Afsluttet"},
-{customer:"Butik Kolding",name:"Vinduespudsning",person:"Maria",status:"Afsluttet"},
-{customer:"Kontor Esbjerg",name:"Gulvvask",person:"Anders",status:"Afventer"}
-];
-let reports=[];
 
-function showPage(id,el){
-document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-document.getElementById(id).classList.add('active');
-document.getElementById('heading').textContent={dashboard:'Dashboard',tasks:'Opgaver',reports:'Rapporter',staff:'Medarbejdere',settings:'Indstillinger'}[id];
-document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
-if(el)el.classList.add('active');
-render();
+<script type="module">
+import { createClient } from
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+// INDSÆT DINE EGNE SUPABASE-OPLYSNINGER HER
+const SUPABASE_URL = "INDSÆT_PROJECT_URL_HER";
+const SUPABASE_KEY = "INDSÆT_PUBLISHABLE_KEY_HER";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let company = null;
+let tasks = [];
+
+const el = id => document.getElementById(id);
+
+function message(text, error = false) {
+  el("message").textContent = text;
+  el("message").style.color = error ? "#b3261e" : "#176b45";
 }
-function addTask(){
-let customer=document.getElementById('customer').value.trim();
-let name=document.getElementById('taskName').value.trim();
-if(!customer||!name){alert('Udfyld kunde og opgave');return}
-tasks.push({customer,name,person:document.getElementById('assigned').value,status:document.getElementById('taskStatus').value});
-document.getElementById('customer').value='';
-document.getElementById('taskName').value='';
-render();
-alert('Opgaven er oprettet');
+
+function showApp(show) {
+  el("auth").classList.toggle("hidden", show);
+  el("app").classList.toggle("hidden", !show);
 }
-function generateReport(){
-let task=document.getElementById('quickTask').value.trim();
-let notes=document.getElementById('quickNotes').value.trim();
-if(!task||!notes){alert('Udfyld begge felter');return}
-let date=new Date().toLocaleDateString('da-DK');
-let report=`ARBEJDSRAPPORT\nDato: ${date}\nOpgave: ${task}\n\nUdført arbejde:\n${notes}\n\nStatus: Registreret`;
-reports.unshift(report);
-document.getElementById('quickResult').innerHTML='<div class="report"></div><button onclick="downloadReport()">Download rapport</button>';
-document.querySelector('#quickResult .report').textContent=report;
-render();
+
+async function getCompany() {
+  const { data, error } = await supabase
+    .from("companies")
+    .select("*")
+    .eq("owner_id", currentUser.id)
+    .limit(1);
+
+  if (error) throw error;
+
+  if (data.length) {
+    company = data[0];
+    return;
+  }
+
+  const name = el("companyName").value.trim() || "Mit firma";
+
+  const { data: created, error: createError } = await supabase
+    .from("companies")
+    .insert({
+      name,
+      owner_id: currentUser.id
+    })
+    .select()
+    .single();
+
+  if (createError) throw createError;
+  company = created;
 }
-function downloadReport(){
-let text=reports[0];
-let blob=new Blob([text],{type:'text/plain;charset=utf-8'});
-let a=document.createElement('a');
-a.href=URL.createObjectURL(blob);
-a.download='arbejdsrapport.txt';
-a.click();
-URL.revokeObjectURL(a.href);
+
+async function openApp() {
+  const { data: sessionData } = await supabase.auth.getSession();
+  currentUser = sessionData.session?.user;
+
+  if (!currentUser) {
+    showApp(false);
+    return;
+  }
+
+  try {
+    await getCompany();
+    showApp(true);
+    el("welcome").textContent =
+      "Logget ind som " + currentUser.email +
+      " – " + company.name;
+    await loadData();
+  } catch (error) {
+    message("Kunne ikke hente firmaet: " + error.message, true);
+  }
 }
-function render(){
-let done=tasks.filter(t=>t.status==='Afsluttet').length;
-document.getElementById('total').textContent=tasks.length;
-document.getElementById('done').textContent=done;
-document.getElementById('waiting').textContent=tasks.length-done;
-document.getElementById('reportsCount').textContent=reports.length;
-let html=tasks.map((t,i)=>`<div class="task"><div><b>${escapeHTML(t.name)}</b><div class="muted">${escapeHTML(t.customer)} · ${escapeHTML(t.person)}</div></div><span class="status ${t.status==='Afventer'?'pending':''}">${t.status}</span></div>`).join('');
-document.getElementById('recent').innerHTML=html.slice(0,2000);
-document.getElementById('allTasks').innerHTML=html;
-document.getElementById('reportList').innerHTML=reports.length?reports.map((r,i)=>`<div class="task"><span>Arbejdsrapport ${reports.length-i}</span><button onclick="downloadIndex(${i})">Download</button></div>`).join(''):'Ingen rapporter endnu.';
+
+async function signUp() {
+  const email = el("email").value.trim();
+  const password = el("password").value;
+
+  if (!email || password.length < 6) {
+    message("Indtast en e-mail og en adgangskode på mindst 6 tegn.", true);
+    return;
+  }
+
+  const { error } = await supabase.auth.signUp({
+    email,
+    password
+  });
+
+  if (error) {
+    message(error.message, true);
+    return;
+  }
+
+  message("Konto oprettet. Tjek din e-mail, hvis Supabase beder dig bekræfte den. Log derefter ind.");
 }
-function downloadIndex(i){
-let blob=new Blob([reports[i]],{type:'text/plain;charset=utf-8'});
-let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='rapport-'+(i+1)+'.txt';a.click();URL.revokeObjectURL(a.href);
+
+async function login() {
+  const email = el("email").value.trim();
+  const password = el("password").value;
+
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    message(error.message, true);
+    return;
+  }
+
+  await openApp();
+  message("Du er logget ind.");
 }
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-render();
+
+async function loadData() {
+  const { data: taskData, error: taskError } = await supabase
+    .from("tasks")
+    .select("*")
+    .eq("company_id", company.id)
+    .order("created_at", { ascending: false });
+
+  if (taskError) throw taskError;
+  tasks = taskData || [];
+
+  const { data: reportData, error: reportError } = await supabase
+    .from("reports")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (reportError) throw reportError;
+
+  el("tasksList").innerHTML = "";
+  el("reportTask").innerHTML = "";
+
+  tasks.forEach(task => {
+    const item = document.createElement("div");
+    item.className = "item";
+    item.textContent =
+      task.customer + " – " + task.task_name +
+      " (" + task.status + ")";
+    el("tasksList").appendChild(item);
+
+    const option = document.createElement("option");
+    option.value = task.id;
+    option.textContent = task.customer + " – " + task.task_name;
+    el("reportTask").appendChild(option);
+  });
+
+  if (!tasks.length) {
+    el("tasksList").textContent = "Du har endnu ingen opgaver.";
+  }
+
+  el("reportsList").innerHTML = "";
+
+  (reportData || []).forEach(report => {
+    const item = document.createElement("div");
+    item.className = "item";
+
+    const heading = document.createElement("strong");
+    heading.textContent = report.title;
+
+    const content = document.createElement("p");
+    content.textContent = report.content;
+
+    item.append(heading, content);
+    el("reportsList").appendChild(item);
+  });
+
+  if (!reportData?.length) {
+    el("reportsList").textContent = "Ingen rapporter endnu.";
+  }
+}
+
+async function addTask() {
+  const customer = el("customer").value.trim();
+  const taskName = el("taskName").value.trim();
+
+  if (!customer || !taskName) {
+    message("Udfyld både kunde og opgave.", true);
+    return;
+  }
+
+  const { error } = await supabase.from("tasks").insert({
+    company_id: company.id,
+    customer,
+    task_name: taskName,
+    status: el("taskStatus").value
+  });
+
+  if (error) {
+    message("Kunne ikke gemme opgaven: " + error.message, true);
+    return;
+  }
+
+  el("customer").value = "";
+  el("taskName").value = "";
+  message("Opgaven er gemt.");
+  await loadData();
+}
+
+async function saveReport() {
+  const taskId = el("reportTask").value;
+  const content = el("reportContent").value.trim();
+
+  if (!taskId || !content) {
+    message("Vælg en opgave og skriv rapportens indhold.", true);
+    return;
+  }
+
+  const task = tasks.find(t => t.id === taskId);
+
+  const { error } = await supabase.from("reports").insert({
+    task_id: taskId,
+    title: "Rapport – " + task.customer,
+    content
+  });
+
+  if (error) {
+    message("Kunne ikke gemme rapporten: " + error.message, true);
+    return;
+  }
+
+  el("reportContent").value = "";
+  message("Rapporten er gemt.");
+  await loadData();
+}
+
+el("signupBtn").addEventListener("click", signUp);
+el("loginBtn").addEventListener("click", login);
+el("addTaskBtn").addEventListener("click", addTask);
+el("saveReportBtn").addEventListener("click", saveReport);
+el("refreshBtn").addEventListener("click", () => loadData().catch(e => message(e.message, true)));
+el("logoutBtn").addEventListener("click", async () => {
+  await supabase.auth.signOut();
+  currentUser = null;
+  company = null;
+  showApp(false);
+  message("Du er logget ud.");
+});
+
+supabase.auth.onAuthStateChange((_event, session) => {
+  if (!session) {
+    currentUser = null;
+    company = null;
+    showApp(false);
+  }
+});
+
+if (
+  SUPABASE_URL === "https://rupvbdlcmjejknpzuxyu.supabase.co/rest/v1/" ||
+  SUPABASE_KEY === "sb_publishable_tO2km3_w6yxgh9jEf9-QQA_ueK3pp2h"
+) {
+  message("Husk at indsætte din Project URL og Publishable key i koden.", true);
+} else {
+  openApp();
+}
 </script>
 </body>
 </html>
