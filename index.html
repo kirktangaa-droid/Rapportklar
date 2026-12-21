@@ -114,8 +114,17 @@
       <select id="reportTask"></select>
       <label>Rapportens indhold</label>
       <textarea id="reportContent" rows="6"
-        placeholder="Beskriv det udførte arbejde..."></textarea>
-      <button id="saveReportBtn">Gem rapport</button>
+  placeholder="Beskriv det udførte arbejde..."></textarea>
+
+<label>Tilføj billeder til rapporten</label>
+<input
+  type="file"
+  id="reportImage"
+  accept="image/*"
+  multiple
+>
+
+<button id="saveReportBtn">Gem rapport</button>
     </div>
 
     <div class="card">
@@ -410,12 +419,12 @@ async function addTask() {
 }
 
 
+
 async function saveReport() {
-  console.log("BRUGER:", currentUser?.id);
-console.log("FIRMA:", company?.id);
-console.log("FIRMAEJER:", company?.owner_id);
   const taskId = el("reportTask").value;
   const content = el("reportContent").value.trim();
+  const imageInput = el("reportImage");
+  const files = Array.from(imageInput.files || []);
 
   if (!taskId || !content) {
     message("Vælg en opgave og skriv rapportens indhold.", true);
@@ -423,7 +432,7 @@ console.log("FIRMAEJER:", company?.owner_id);
   }
 
   if (!company) {
-    message("Firmaet blev ikke fundet. Prøv at logge ind igen.", true);
+    message("Firmaet blev ikke fundet. Log ind igen.", true);
     return;
   }
 
@@ -434,22 +443,99 @@ console.log("FIRMAEJER:", company?.owner_id);
     return;
   }
 
-  const { error } = await supabase.from("reports").insert({
-    company_id: company.id,
-    task_id: taskId,
-    title: "Rapport – " + task.customer,
-    content: content
-  });
+  for (const file of files) {
+    if (!file.type.startsWith("image/")) {
+      message("Vælg kun billedfiler.", true);
+      return;
+    }
 
-  if (error) {
-    message("Kunne ikke gemme rapporten: " + error.message, true);
+    if (file.size > 5 * 1024 * 1024) {
+      message("Et billede er større end 5 MB.", true);
+      return;
+    }
+  }
+
+  // Gem først rapporten
+  const { data: report, error: reportError } =
+    await supabase
+      .from("reports")
+      .insert({
+        company_id: company.id,
+        task_id: taskId,
+        title: "Rapport – " + task.customer,
+        content: content
+      })
+      .select("id")
+      .single();
+
+  if (reportError) {
+    message("Kunne ikke gemme rapporten: " + reportError.message, true);
+    return;
+  }
+
+  // Upload billederne til firmaets private mappe
+  const imagePaths = [];
+
+  for (const file of files) {
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const path =
+      company.id + "/" + report.id + "/" +
+      crypto.randomUUID() + "-" + safeName;
+
+    const { error: uploadError } = await supabase
+      .storage
+      .from("report-images")
+      .upload(path, file, {
+        contentType: file.type,
+        upsert: false
+      });
+
+    if (uploadError) {
+      if (imagePaths.length) {
+        await supabase.storage
+          .from("report-images")
+          .remove(imagePaths);
+      }
+
+      message(
+        "Rapporten er gemt, men billedupload fejlede: " +
+        uploadError.message,
+        true
+      );
+      return;
+    }
+
+    imagePaths.push(path);
+  }
+
+  // Gem billedstierne på rapporten
+  const { error: updateError } = await supabase
+    .from("reports")
+    .update({ image_paths: imagePaths })
+    .eq("id", report.id);
+
+  if (updateError) {
+    if (imagePaths.length) {
+      await supabase.storage
+        .from("report-images")
+        .remove(imagePaths);
+    }
+
+    message(
+      "Rapporten er gemt, men billedstierne kunne ikke gemmes: " +
+      updateError.message,
+      true
+    );
     return;
   }
 
   el("reportContent").value = "";
-  message("Rapporten er gemt.");
+  imageInput.value = "";
+
+  message("Rapporten og billederne er gemt.");
   await loadData();
 }
+
 
 el("signupBtn").addEventListener("click", signUp);
 el("loginBtn").addEventListener("click", login);
