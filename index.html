@@ -334,6 +334,9 @@ async function addTask() {
 
 
 async function saveReport() {
+  console.log("BRUGER:", currentUser?.id);
+console.log("FIRMA:", company?.id);
+console.log("FIRMAEJER:", company?.owner_id);
   const taskId = el("reportTask").value;
   const content = el("reportContent").value.trim();
 
