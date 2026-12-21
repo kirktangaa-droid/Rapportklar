@@ -426,6 +426,8 @@ async function saveReport() {
   const imageInput = el("reportImage");
   const files = Array.from(imageInput.files || []);
 
+  console.log("VALGTE BILLEDER:", files.length);
+console.log("FIRMA ID:", company?.id);
   if (!taskId || !content) {
     message("Vælg en opgave og skriv rapportens indhold.", true);
     return;
