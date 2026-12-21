@@ -451,10 +451,7 @@ console.log("FIRMAEJER:", company?.owner_id);
   await loadData();
 }
 
-el("signupBtn").addEventListener("click", () => {
-  alert("Opret konto-knappen virker!");
-  signUp();
-});
+el("signupBtn").addEventListener("click", signUp);
 el("loginBtn").addEventListener("click", login);
 el("addTaskBtn").addEventListener("click", addTask);
 el("saveReportBtn").addEventListener("click", saveReport);
