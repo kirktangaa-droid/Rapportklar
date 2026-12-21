@@ -126,15 +126,13 @@
 </main>
 
 <script type="module">
-  alert("TEST 123");
 import { createClient } from
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 // INDSÆT DINE EGNE SUPABASE-OPLYSNINGER HER
-const SUPABASE_URL = "https://rupvbdlcmjejknpzuxyu.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://rupvbdlcmjejknpzuxyu.supabase.co";
 const SUPABASE_KEY = "sb_publishable_tO2km3_w6yxgh9jEf9-QQA_ueK3pp2h;
 console.log("Supabase-klienten er oprettet");
-alert("Supabase bibliotek indlæst!");
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
