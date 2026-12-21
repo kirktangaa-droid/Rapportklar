@@ -366,8 +366,15 @@ async function loadData() {
     const content = document.createElement("p");
     content.textContent = report.content;
 
-    item.append(heading, content);
-    el("reportsList").appendChild(item);
+    const pdfButton = document.createElement("button");
+pdfButton.textContent = "Download PDF";
+
+pdfButton.addEventListener("click", () => {
+  downloadReportPdf(report);
+});
+
+item.append(heading, content, pdfButton);
+el("reportsList").appendChild(item);
   });
 
   if (!reportData?.length) {
