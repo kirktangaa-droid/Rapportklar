@@ -465,7 +465,7 @@ async function loadData() {
 
   if (taskError) throw taskError;
   tasks = taskData || [];
-
+console.log("Hentede opgaver:", taskData);
   const { data: reportData, error: reportError } = await supabase
     .from("reports")
     .select("*")
