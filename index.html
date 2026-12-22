@@ -161,7 +161,11 @@ const SUPABASE_KEY = "sb_publishable_VCzLZ8sfFbsU8r6juqSEOw_Rx1nec3O";
 console.log("Supabase virker");
 console.log("Supabase-klienten er oprettet");
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  global: {
+    fetch: (...args) => fetch(...args)
+  }
+});
 
 let currentUser = null;
 let company = null;
