@@ -322,12 +322,14 @@ async function addEmployee() {
   }
 
   const { data, error } = await supabase.functions.invoke(
-    "invite-employee",
-    {
-      body: { name, email }
+  "invite-employee",
+  {
+    body: { name, email },
+    headers: {
+      Authorization: `Bearer ${token}`
     }
-  );
-
+  }
+);
   if (error) {
     message("Invitationen fejlede: " + error.message, true);
     return;
