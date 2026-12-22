@@ -356,19 +356,7 @@ async function downloadReportPdf(report) {
 
         <br>
         <button onclick="window.print()">Gem som PDF</button>
-
-        <script>
-          window.onload = async () => {
-            const images = Array.from(document.images);
-            await Promise.all(images.map(img => {
-              if (img.complete) return Promise.resolve();
-              return new Promise(resolve => {
-                img.onload = resolve;
-                img.onerror = resolve;
-              });
-            }));
-          };
-        </script>
+      
       </body>
       </html>
     `);
