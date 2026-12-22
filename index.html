@@ -226,14 +226,28 @@ async function openApp() {
   }
 
   try {
+    currentEmployee = null;
+    userRole = null;
+
     await getCompany();
+
     showApp(true);
-    el("welcome").textContent =
-      "Logget ind som " + currentUser.email +
-      " – " + company.name;
+
+    if (userRole === "owner") {
+      el("welcome").textContent =
+        "Logget ind som " + currentUser.email +
+        " – " + company.name;
+    } else {
+      el("welcome").textContent =
+        "Medarbejder: " + currentEmployee.name +
+        " – " + company.name;
+    }
+
     await loadData();
+
   } catch (error) {
-    message("Kunne ikke hente firmaet: " + error.message, true);
+    showApp(false);
+    message("Kunne ikke åbne RapportKlar: " + error.message, true);
   }
 }
 
