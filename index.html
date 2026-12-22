@@ -165,6 +165,8 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
 let company = null;
+  let userRole = null;
+let currentEmployee = null;
 let tasks = [];
 
 const el = id => document.getElementById(id);
@@ -180,32 +182,38 @@ function showApp(show) {
 }
 
 async function getCompany() {
-  const { data, error } = await supabase
+  // Først undersøger vi, om brugeren er ejer
+  const { data: ownedCompany, error: ownerError } = await supabase
     .from("companies")
     .select("*")
     .eq("owner_id", currentUser.id)
-    .limit(1);
+    .limit(1)
+    .maybeSingle();
 
-  if (error) throw error;
+  if (ownerError) throw ownerError;
 
-  if (data.length) {
-    company = data[0];
+  if (ownedCompany) {
+    company = ownedCompany;
+    userRole = "owner";
     return;
   }
 
-  const name = el("companyName").value.trim() || "Mit firma";
+  // Hvis ikke ejer, undersøger vi om brugeren er medarbejder
+  const { data: employee, error: employeeError } = await supabase
+    .from("employees")
+    .select("*, companies(*)")
+    .eq("user_id", currentUser.id)
+    .maybeSingle();
 
-  const { data: created, error: createError } = await supabase
-    .from("companies")
-    .insert({
-      name,
-      owner_id: currentUser.id
-    })
-    .select()
-    .single();
+  if (employeeError) throw employeeError;
 
-  if (createError) throw createError;
-  company = created;
+  if (!employee || !employee.companies) {
+    throw new Error("Du er ikke tilknyttet et firma i RapportKlar.");
+  }
+
+  company = employee.companies;
+  currentEmployee = employee;
+  userRole = "employee";
 }
 
 async function openApp() {
