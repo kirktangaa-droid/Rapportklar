@@ -255,7 +255,8 @@ async function login() {
   message("Du er logget ind.");
 }
 
-function downloadReportPdf(report) {
+
+async function downloadReportPdf(report) {
   const printWindow = window.open("", "_blank");
 
   if (!printWindow) {
@@ -272,57 +273,112 @@ function downloadReportPdf(report) {
       "'": "&#039;"
     })[char]);
 
-  printWindow.document.write(`
-    <!DOCTYPE html>
-    <html lang="da">
-    <head>
-      <meta charset="UTF-8">
-      <title>${escapeHtml(report.title)}</title>
-      <style>
-        body {
-          font-family: Arial, sans-serif;
-          max-width: 800px;
-          margin: 50px auto;
-          padding: 30px;
-          color: #26352c;
-        }
-        h1 { color: #176b45; }
-        .line {
-          border-bottom: 2px solid #176b45;
-          margin: 20px 0;
-        }
-        .content {
-          white-space: pre-wrap;
-          line-height: 1.7;
-        }
-        button {
-          background: #176b45;
-          color: white;
-          border: 0;
-          padding: 12px 20px;
-          cursor: pointer;
-          border-radius: 6px;
-        }
-        @media print {
-          button { display: none; }
-        }
-      </style>
-    </head>
-    <body>
-      <h1>RapportKlar</h1>
-      <div class="line"></div>
-      <h2>${escapeHtml(report.title)}</h2>
-      <p>Dato: ${new Date(report.created_at).toLocaleDateString("da-DK")}</p>
-      <div class="line"></div>
-      <h3>Arbejdsrapport</h3>
-      <div class="content">${escapeHtml(report.content)}</div>
-      <br>
-      <button onclick="window.print()">Gem som PDF</button>
-    </body>
-    </html>
-  `);
+  try {
+    let imageHtml = "";
 
-  printWindow.document.close();
+    if (report.image_paths && report.image_paths.length > 0) {
+      const imageResults = await Promise.all(
+        report.image_paths.map(imagePath =>
+          supabase.storage
+            .from("report-images")
+            .createSignedUrl(imagePath, 3600)
+        )
+      );
+
+      imageHtml = imageResults.map(result => {
+        if (result.error || !result.data?.signedUrl) {
+          return "";
+        }
+
+        return `
+          <img
+            src="${escapeHtml(result.data.signedUrl)}"
+            class="report-image"
+          >
+        `;
+      }).join("");
+    }
+
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html lang="da">
+      <head>
+        <meta charset="UTF-8">
+        <title>${escapeHtml(report.title)}</title>
+        <style>
+          body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 30px;
+            color: #26352c;
+          }
+          h1 { color: #176b45; }
+          .line {
+            border-bottom: 2px solid #176b45;
+            margin: 20px 0;
+          }
+          .content {
+            white-space: pre-wrap;
+            line-height: 1.7;
+          }
+          .report-image {
+            display: block;
+            max-width: 100%;
+            max-height: 500px;
+            object-fit: contain;
+            margin: 15px 0;
+            page-break-inside: avoid;
+          }
+          button {
+            background: #176b45;
+            color: white;
+            border: 0;
+            padding: 12px 20px;
+            cursor: pointer;
+            border-radius: 6px;
+          }
+          @media print {
+            button { display: none; }
+          }
+        </style>
+      </head>
+      <body>
+        <h1>RapportKlar</h1>
+        <div class="line"></div>
+        <h2>${escapeHtml(report.title)}</h2>
+        <p>Dato: ${new Date(report.created_at).toLocaleDateString("da-DK")}</p>
+        <div class="line"></div>
+        <h3>Arbejdsrapport</h3>
+        <div class="content">${escapeHtml(report.content)}</div>
+
+        ${imageHtml ? `<h3>Billeder</h3>${imageHtml}` : ""}
+
+        <br>
+        <button onclick="window.print()">Gem som PDF</button>
+
+        <script>
+          window.onload = async () => {
+            const images = Array.from(document.images);
+            await Promise.all(images.map(img => {
+              if (img.complete) return Promise.resolve();
+              return new Promise(resolve => {
+                img.onload = resolve;
+                img.onerror = resolve;
+              });
+            }));
+          };
+        </script>
+      </body>
+      </html>
+    `);
+
+    printWindow.document.close();
+
+  } catch (error) {
+    printWindow.close();
+    alert("Kunne ikke hente billederne til PDF: " + error.message);
+  }
 }
 
 async function loadData() {
