@@ -739,7 +739,7 @@ el("logoutBtn").addEventListener("click", async () => {
   showApp(false);
   message("Du er logget ud.");
 });
-
+el("addEmployeeBtn").addEventListener("click", addEmployee);
 supabase.auth.onAuthStateChange((_event, session) => {
   if (!session) {
     currentUser = null;
