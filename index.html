@@ -472,6 +472,7 @@ tasks.forEach(task => {
     task.customer + " – " + task.task_name +
     " (" + task.status + ")";
 
+  if (userRole === "owner") {
   // Rediger-knap
   const editButton = document.createElement("button");
   editButton.textContent = "Rediger";
@@ -530,7 +531,8 @@ tasks.forEach(task => {
     alert("Opgaven er slettet!");
   });
 
-  item.append(heading, editButton, deleteButton);
+  item.append(editButton, deleteButton);
+}
   el("tasksList").appendChild(item);
 
   const option = document.createElement("option");
