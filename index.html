@@ -268,7 +268,44 @@ async function login() {
   await openApp();
   message("Du er logget ind.");
 }
+async function addEmployee() {
+  const name = el("employeeName").value.trim();
+  const email = el("employeeEmail").value.trim();
 
+  if (!name || !email) {
+    message("Udfyld både navn og e-mail.", true);
+    return;
+  }
+
+  const { data: sessionData } = await supabase.auth.getSession();
+  const token = sessionData.session?.access_token;
+
+  if (!token) {
+    message("Du skal være logget ind.", true);
+    return;
+  }
+
+  const { data, error } = await supabase.functions.invoke(
+    "invite-employee",
+    {
+      body: { name, email }
+    }
+  );
+
+  if (error) {
+    message("Invitationen fejlede: " + error.message, true);
+    return;
+  }
+
+  if (data?.error) {
+    message(data.error, true);
+    return;
+  }
+
+  message("Invitationen er sendt!");
+  el("employeeName").value = "";
+  el("employeeEmail").value = "";
+}
 
 async function downloadReportPdf(report) {
   const printWindow = window.open("", "_blank");
