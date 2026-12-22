@@ -232,7 +232,19 @@ async function openApp() {
     await getCompany();
 
     showApp(true);
-el("ownerTaskCard").style.display =
+const taskCard = el("ownerTaskCard");
+const employeeCard = el("ownerEmployeeCard");
+
+console.log("Opgavekort:", taskCard);
+console.log("Medarbejderkort:", employeeCard);
+
+if (taskCard) {
+  taskCard.style.display = userRole === "owner" ? "block" : "none";
+}
+
+if (employeeCard) {
+  employeeCard.style.display = userRole === "owner" ? "block" : "none";
+}
   userRole === "owner" ? "block" : "none";
 
 el("ownerEmployeeCard").style.display =
