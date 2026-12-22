@@ -232,7 +232,11 @@ async function openApp() {
     await getCompany();
 
     showApp(true);
+el("ownerTaskCard").style.display =
+  userRole === "owner" ? "block" : "none";
 
+el("ownerEmployeeCard").style.display =
+  userRole === "owner" ? "block" : "none";
     if (userRole === "owner") {
       el("welcome").textContent =
         "Logget ind som " + currentUser.email +
