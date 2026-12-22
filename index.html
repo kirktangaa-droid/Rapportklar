@@ -345,19 +345,82 @@ async function loadData() {
   el("tasksList").innerHTML = "";
   el("reportTask").innerHTML = "";
 
-  tasks.forEach(task => {
-    const item = document.createElement("div");
-    item.className = "item";
-    item.textContent =
-      task.customer + " – " + task.task_name +
-      " (" + task.status + ")";
-    el("tasksList").appendChild(item);
+  
+tasks.forEach(task => {
+  const item = document.createElement("div");
+  item.className = "item";
 
-    const option = document.createElement("option");
-    option.value = task.id;
-    option.textContent = task.customer + " – " + task.task_name;
-    el("reportTask").appendChild(option);
+  const heading = document.createElement("p");
+  heading.textContent =
+    task.customer + " – " + task.task_name +
+    " (" + task.status + ")";
+
+  // Rediger-knap
+  const editButton = document.createElement("button");
+  editButton.textContent = "Rediger";
+
+  editButton.addEventListener("click", async () => {
+    const newCustomer = prompt("Rediger kunden:", task.customer);
+    if (newCustomer === null) return;
+
+    const newTaskName = prompt("Rediger opgaven:", task.task_name);
+    if (newTaskName === null) return;
+
+    if (!newCustomer.trim() || !newTaskName.trim()) {
+      alert("Felterne må ikke være tomme.");
+      return;
+    }
+
+    const { error } = await supabase
+      .from("tasks")
+      .update({
+        customer: newCustomer.trim(),
+        task_name: newTaskName.trim()
+      })
+      .eq("id", task.id)
+      .eq("company_id", company.id);
+
+    if (error) {
+      alert("Kunne ikke redigere opgaven: " + error.message);
+      return;
+    }
+
+    await loadData();
+    alert("Opgaven er redigeret!");
   });
+
+  // Slet-knap
+  const deleteButton = document.createElement("button");
+  deleteButton.textContent = "Slet";
+
+  deleteButton.addEventListener("click", async () => {
+    if (!confirm("Er du sikker på, at du vil slette opgaven?")) {
+      return;
+    }
+
+    const { error } = await supabase
+      .from("tasks")
+      .delete()
+      .eq("id", task.id)
+      .eq("company_id", company.id);
+
+    if (error) {
+      alert("Kunne ikke slette opgaven: " + error.message);
+      return;
+    }
+
+    await loadData();
+    alert("Opgaven er slettet!");
+  });
+
+  item.append(heading, editButton, deleteButton);
+  el("tasksList").appendChild(item);
+
+  const option = document.createElement("option");
+  option.value = task.id;
+  option.textContent = task.customer + " – " + task.task_name;
+  el("reportTask").appendChild(option);
+});
 
   if (!tasks.length) {
     el("tasksList").textContent = "Du har endnu ingen opgaver.";
